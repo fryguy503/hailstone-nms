@@ -368,6 +368,35 @@ TEST_CASE("NMS options (nms.ini)") {
     CHECK(nms::read_options({nullptr}).xtarget_hide_pets);
 }
 
+TEST_CASE("NMS default server exclusions and explicit overrides") {
+    const auto defaults = nms::read_options({}).skip_servers;
+    CHECK(defaults == std::vector<std::string>{"triune", "voidforge"});
+    CHECK(nms::server_matches("Project Triune", "", defaults));
+    CHECK(nms::server_matches("", "TRIUNE", defaults));
+    CHECK(nms::server_matches("Voidforge", "", defaults));
+    CHECK(nms::server_matches("Project Voidforged", "", defaults));
+    CHECK(nms::server_matches("Custom profile", "VOIDFORGED", defaults));
+    CHECK(nms::server_matches("", "voidforge", defaults));
+    CHECK_FALSE(nms::server_matches("NMS", "NMS", defaults));
+    CHECK_FALSE(nms::server_matches("Other server", "other", defaults));
+    CHECK_FALSE(nms::server_matches("", "", defaults));
+
+    nms::Ini global, profile, server;
+    global.parse("[NMS]\nskip_servers=triune, custom\n");
+    const auto global_words = nms::read_options({&global}).skip_servers;
+    CHECK(global_words == std::vector<std::string>{"triune", "custom"});
+    CHECK_FALSE(nms::server_matches("Voidforged", "", global_words));
+    profile.parse("[NMS]\nskip_servers=voidforge\n");
+    const auto profile_words = nms::read_options({&global, &profile}).skip_servers;
+    CHECK(profile_words == std::vector<std::string>{"voidforge"});
+    CHECK(nms::server_matches("", "Voidforged", profile_words));
+    CHECK_FALSE(nms::server_matches("Project Triune", "", profile_words));
+    server.parse("[NMS]\nskip_servers=\n");
+    const auto server_words = nms::read_options({&global, &profile, &server}).skip_servers;
+    CHECK(server_words.empty());
+    CHECK_FALSE(nms::server_matches("Voidforged", "", server_words));
+}
+
 TEST_CASE("NMS ini files") {
     nms::Ini ini;
     ini.parse("; a comment\n[AlwaysKeep]\n1001 = Spider Silk\nbad line\n[alwayskeep]\n13005=Rat Ears\n[AlwaysSell]\n");

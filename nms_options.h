@@ -31,12 +31,12 @@ struct Options {
     // Hailstone's: the extended target window leaves out the player's own pets the server puts in its last slots
     // (xtarget_server_pet_slot); the Options window's "Hide My Pets in Extended Target", on by default.
     bool xtarget_hide_pets = true;
-    // Servers it stands down on although they send the NMS packets: their own plugin's (Project Triune, a build of the
-    // same patch: plugins/projecttriune). Matched against the saved server's and the world's names (server_matches).
-    std::vector<std::string> skip_servers{"triune"};
+    // Servers it stands down on although they send the NMS packets: those with their own plugin (Project Triune
+    // and Voidforged). Matched against the saved server's and the world's names (server_matches).
+    std::vector<std::string> skip_servers{"triune", "voidforge"};
 };
 // nms.ini [NMS]: auth_key, hardware_id = fixed (default) | none, xtarget_hide_pets = 1 (default) | 0,
-// skip_servers = triune (default; a comma list). Each layer over
+// skip_servers = triune, voidforge (default; a comma list). Each layer over
 // the one before: the plugin's own (plugins/nms/nms.ini), the saved server's server.ini [NMS] (where builds before
 // the plugin kept auth_key and hardware_id), the server's plugin-config/nms/nms.ini. Unknown values keep what was
 // there and are named in `warnings`.
